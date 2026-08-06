@@ -7,7 +7,7 @@ Simple concept landing page built with vanilla HTML, CSS, and JavaScript.
 - **About** — introductory section
 - **Activities** — cards highlighting three activities
 - **Gallery** — image placeholder grid
-- **E-Book** — interactive book reader with pagination, keyboard navigation (arrow keys), and touch swipe support
+- **E-Book** — PDF reader, select from three built-in books or load a custom PDF
 
 ## Structure
 
@@ -15,10 +15,11 @@ Simple concept landing page built with vanilla HTML, CSS, and JavaScript.
 ├── index.html      # main page
 ├── css/
 │   └── style.css   # stylesheet
+├── e-book/          # PDF files (book1.pdf, book2.pdf, book3.pdf)
 └── js/
-    └── script.js   # e-book reader logic
+    └── script.js   # book loader logic
 ```
 
 ## Usage
 
-Open `index.html` in a browser. No build step or dependencies required.
+Open `index.html` in a browser. Drop PDFs into `e-book/`, then edit the `EBOOK_FILES` array in `js/script.js` to match.

@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Epantek</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -59,18 +62,18 @@
                             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
                         </p>
                         <div class="grid-cards">
-                            <article class="mini-card">
-                                <h3>Activity One</h3>
-                                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-                            </article>
-                            <article class="mini-card">
-                                <h3>Activity Two</h3>
-                                <p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-                            </article>
-                            <article class="mini-card">
-                                <h3>Activity Three</h3>
-                                <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco.</p>
-                            </article>
+                            <figure class="img-placeholder">
+                                <div class="img-slot" aria-label="Image placeholder">+</div>
+                                <figcaption>Activity One</figcaption>
+                            </figure>
+                            <figure class="img-placeholder">
+                                <div class="img-slot" aria-label="Image placeholder">+</div>
+                                <figcaption>Activity Two</figcaption>
+                            </figure>
+                            <figure class="img-placeholder">
+                                <div class="img-slot" aria-label="Image placeholder">+</div>
+                                <figcaption>Activity Three</figcaption>
+                            </figure>
                         </div>
                     </section>
 
@@ -80,25 +83,40 @@
                             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Di sini nanti bisa diisi foto, dokumentasi, atau visual utama.
                         </p>
                         <div class="grid-cards">
-                            <article class="mini-card"><h3>Image 01</h3><p>Lorem ipsum dolor sit amet.</p></article>
-                            <article class="mini-card"><h3>Image 02</h3><p>Consectetur adipiscing elit.</p></article>
-                            <article class="mini-card"><h3>Image 03</h3><p>Sed do eiusmod tempor incididunt.</p></article>
+                            <figure class="img-placeholder">
+                                <div class="img-slot" aria-label="Image placeholder">+</div>
+                                <figcaption>Image 01</figcaption>
+                            </figure>
+                            <figure class="img-placeholder">
+                                <div class="img-slot" aria-label="Image placeholder">+</div>
+                                <figcaption>Image 02</figcaption>
+                            </figure>
+                            <figure class="img-placeholder">
+                                <div class="img-slot" aria-label="Image placeholder">+</div>
+                                <figcaption>Image 03</figcaption>
+                            </figure>
                         </div>
                     </section>
 
                     <section class="section-card" id="ebook">
                         <h2>E-Book</h2>
 
-                        <div class="book-reader">
-                            <div class="book-spread">
-                                <div class="book-page book-left" id="pageLeft"></div>
-                                <div class="book-page book-right" id="pageRight"></div>
+                        <div class="book-cover" id="bookCover">
+                            <div class="book-cover-inner">
+                                <strong>E-Book</strong>
+                                <div class="book-list" id="bookList">
+                                    <button class="book-btn book-cover-btn">book1.pdf</button>
+                                    <button class="book-btn book-cover-btn">book2.pdf</button>
+                                    <button class="book-btn book-cover-btn">book3.pdf</button>
+                                </div>
                             </div>
-                            <div class="book-controls">
-                                <button class="book-btn" id="btnPrev" aria-label="Previous page">&larr; Prev</button>
-                                <span class="book-progress" id="pageIndicator">0 / 0</span>
-                                <button class="book-btn" id="btnNext" aria-label="Next page">Next &rarr;</button>
-                            </div>
+                        </div>
+
+                        <div class="book-reader" id="bookReader" style="display:none">
+                            <button class="book-btn book-back-btn" id="btnBack">&larr; Back</button>
+                            <label class="book-btn" for="bookFile">Load PDF</label>
+                            <input type="file" id="bookFile" accept=".pdf" style="display:none">
+                            <iframe id="pdfViewer" class="pdf-viewer"></iframe>
                         </div>
 
 
