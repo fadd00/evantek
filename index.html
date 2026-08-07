@@ -113,10 +113,58 @@
                         </div>
 
                         <div class="book-reader" id="bookReader" style="display:none">
-                            <button class="book-btn book-back-btn" id="btnBack">&larr; Back</button>
-                            <label class="book-btn" for="bookFile">Load PDF</label>
-                            <input type="file" id="bookFile" accept=".pdf" style="display:none">
-                            <iframe id="pdfViewer" class="pdf-viewer"></iframe>
+                            <div class="book-reader-actions">
+                                <button class="book-btn book-back-btn" id="btnBack">&larr; Back</button>
+                                <a class="book-btn" id="btnOpenPdf" href="#" target="_blank" rel="noopener noreferrer">Buka di tab baru</a>
+                                <label class="book-btn" for="bookFile">Load PDF</label>
+                                <input type="file" id="bookFile" accept=".pdf" style="display:none">
+                                <button class="book-btn book-toggle-view-btn" id="btnToggleBookView" title="Tampilan Buku (2 Halaman)" style="margin-left: auto;">
+                                    <svg class="book-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+                                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                                    </svg>
+                                </button>
+                                <button class="book-btn book-fullscreen-btn" id="btnFullscreen" title="Layar Penuh" style="margin-left: 8px;">
+                                    <svg class="fullscreen-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+                                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="pdf-status" id="pdfStatus">Memuat preview PDF…</div>
+                            <embed id="pdfViewer" class="pdf-viewer" type="application/pdf" title="Preview PDF"></embed>
+
+                            <!-- Custom Book Mode Viewer (Hidden by default) -->
+                            <div id="bookModeContainer" class="book-mode-container" style="display: none;">
+                                <div class="book-pages-wrapper" id="bookPagesWrapper">
+                                    <!-- Stationary Pages -->
+                                    <div class="book-page-side left-side" id="leftPageSide">
+                                        <canvas id="leftCanvas" class="page-canvas"></canvas>
+                                    </div>
+                                    <div class="book-pages-divider"></div>
+                                    <div class="book-page-side right-side" id="rightPageSide">
+                                        <canvas id="rightCanvas" class="page-canvas"></canvas>
+                                    </div>
+
+                                    <!-- Flipping Sheet (Used for 3D page flip animation) -->
+                                    <div class="flipping-page" id="flippingPage" style="display: none;">
+                                        <div class="flipping-page-front">
+                                            <canvas id="flipCanvasFront" class="page-canvas"></canvas>
+                                        </div>
+                                        <div class="flipping-page-back">
+                                            <canvas id="flipCanvasBack" class="page-canvas"></canvas>
+                                        </div>
+                                    </div>
+
+                                    <!-- Overlay Click Targets (Kept on top) -->
+                                    <div class="click-overlay left-overlay" id="leftClickOverlay" title="Halaman Sebelumnya"></div>
+                                    <div class="click-overlay right-overlay" id="rightClickOverlay" title="Halaman Berikutnya"></div>
+                                </div>
+                                <div class="book-mode-navigation">
+                                    <button class="book-btn nav-btn" id="btnPrevPage" disabled>&larr; Prev</button>
+                                    <span class="book-page-info" id="bookPageInfo">Halaman 1 dari 1</span>
+                                    <button class="book-btn nav-btn" id="btnNextPage" disabled>Next &rarr;</button>
+                                </div>
+                            </div>
                         </div>
 
 
@@ -133,6 +181,7 @@
         </footer>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
     <script src="js/script.js"></script>
 </body>
 </html>
