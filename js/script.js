@@ -366,6 +366,14 @@ var EBOOK_FILES = ["1571242650-1.pdf","1571242650.pdf","jurnal 1.pdf","jurnal 5.
     var btnBack = document.getElementById('btnBack');
     if (btnBack) {
         btnBack.addEventListener('click', function () {
+            // Exit fullscreen if active
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                var exitFS = document.exitFullscreen || document.webkitExitFullscreen;
+                if (exitFS) {
+                    exitFS.call(document);
+                }
+            }
+
             // Cancel active render tasks
             if (currentRenderTaskLeft) currentRenderTaskLeft.cancel();
             if (currentRenderTaskRight) currentRenderTaskRight.cancel();
@@ -512,5 +520,29 @@ var EBOOK_FILES = ["1571242650-1.pdf","1571242650.pdf","jurnal 1.pdf","jurnal 5.
         resizeTimeout = setTimeout(function () {
             renderBookPages();
         }, 150);
+    });
+})();
+
+(function () {
+    var strips = document.querySelectorAll('.grid-cards');
+    strips.forEach(function (strip) {
+        var speed = 0.6;
+        var raf;
+        var paused = false;
+
+        function scroll() {
+            if (!paused) {
+                strip.scrollLeft += speed;
+                if (strip.scrollLeft >= strip.scrollWidth - strip.clientWidth) {
+                    strip.scrollLeft = 0;
+                }
+            }
+            raf = requestAnimationFrame(scroll);
+        }
+
+        raf = requestAnimationFrame(scroll);
+
+        strip.addEventListener('mouseenter', function () { paused = true; });
+        strip.addEventListener('mouseleave', function () { paused = false; });
     });
 })();
