@@ -50,3 +50,27 @@ var EBOOK_FILES = ["1571242650-1.pdf","1571242650.pdf","jurnal 1.pdf","jurnal 5.
         });
     }
 })();
+
+(function () {
+    var strips = document.querySelectorAll('.grid-cards');
+    strips.forEach(function (strip) {
+        var speed = 0.6;
+        var raf;
+        var paused = false;
+
+        function scroll() {
+            if (!paused) {
+                strip.scrollLeft += speed;
+                if (strip.scrollLeft >= strip.scrollWidth - strip.clientWidth) {
+                    strip.scrollLeft = 0;
+                }
+            }
+            raf = requestAnimationFrame(scroll);
+        }
+
+        raf = requestAnimationFrame(scroll);
+
+        strip.addEventListener('mouseenter', function () { paused = true; });
+        strip.addEventListener('mouseleave', function () { paused = false; });
+    });
+})();
