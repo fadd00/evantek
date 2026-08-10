@@ -38,6 +38,9 @@ var EBOOK_FILES = ["1571242650-1.pdf","1571242650.pdf","jurnal 1.pdf","jurnal 5.
     var currentRenderTaskRight = null;
 
     function getPdfUrl(name) {
+        if (name && name.indexOf('/') !== -1) {
+            return '/api/files/' + encodeURIComponent(name);
+        }
         return './e-book/' + encodeURIComponent(name);
     }
 
@@ -333,12 +336,19 @@ var EBOOK_FILES = ["1571242650-1.pdf","1571242650.pdf","jurnal 1.pdf","jurnal 5.
     function buildButtons(files) {
         if (!bookList) return;
         bookList.innerHTML = '';
-        files.forEach(function (name) {
-            var label = name.replace(/\.pdf$/i, '');
+        files.forEach(function (book) {
+            var title, key;
+            if (typeof book === 'string') {
+                title = book.replace(/\.pdf$/i, '');
+                key = book;
+            } else {
+                title = book.title;
+                key = book.file_key;
+            }
             var btn = document.createElement('button');
             btn.className = 'book-btn book-cover-btn';
-            btn.textContent = label;
-            btn.addEventListener('click', function () { openPDF(name); });
+            btn.textContent = title;
+            btn.addEventListener('click', function () { openPDF(key); });
             bookList.appendChild(btn);
         });
     }
@@ -361,7 +371,97 @@ var EBOOK_FILES = ["1571242650-1.pdf","1571242650.pdf","jurnal 1.pdf","jurnal 5.
         }
     });
 
-    buildButtons(EBOOK_FILES);
+    function initDynamicContent() {
+        // Ambil data E-Books dinamis dari API
+        fetch('/api/ebooks')
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                if (data && data.ebooks && data.ebooks.length > 0) {
+                    buildButtons(data.ebooks);
+                } else {
+                    // Gunakan data statis bawaan sebagai fallback jika kosong
+                    buildButtons(EBOOK_FILES);
+                }
+            })
+            .catch(function (err) {
+                console.warn('Gagal memuat e-book dinamis, menggunakan fallback:', err);
+                buildButtons(EBOOK_FILES);
+            });
+
+        // Ambil data Galeri dinamis dari API
+        var galleryGrid = document.getElementById('galleryGrid');
+        if (galleryGrid) {
+            fetch('/api/gallery')
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (data && data.gallery && data.gallery.length > 0) {
+                        galleryGrid.innerHTML = '';
+                        data.gallery.forEach(function (item) {
+                            var figure = document.createElement('figure');
+                            figure.className = 'img-placeholder transition-transform duration-300 hover:scale-105 cursor-pointer';
+                            
+                            var div = document.createElement('div');
+                            div.className = 'img-slot';
+                            
+                            var img = document.createElement('img');
+                            img.src = '/api/files/' + encodeURIComponent(item.file_key);
+                            img.alt = item.caption;
+                            img.className = 'w-full h-full object-cover rounded-xl';
+                            
+                            div.appendChild(img);
+                            figure.appendChild(div);
+                            
+                            var figcaption = document.createElement('figcaption');
+                            figcaption.textContent = item.caption;
+                            figure.appendChild(figcaption);
+                            
+                            galleryGrid.appendChild(figure);
+                        });
+                    }
+                })
+                .catch(function (err) {
+                    console.warn('Gagal memuat galeri dinamis:', err);
+                });
+        }
+
+        // Ambil data Activities dinamis dari API
+        var activitiesGrid = document.getElementById('activitiesGrid');
+        if (activitiesGrid) {
+            fetch('/api/activities')
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (data && data.activities && data.activities.length > 0) {
+                        activitiesGrid.innerHTML = '';
+                        data.activities.forEach(function (item) {
+                            var figure = document.createElement('figure');
+                            figure.className = 'img-placeholder transition-transform duration-300 hover:scale-105 cursor-pointer';
+                            
+                            var div = document.createElement('div');
+                            div.className = 'img-slot';
+                            
+                            var img = document.createElement('img');
+                            img.src = '/api/files/' + encodeURIComponent(item.file_key);
+                            img.alt = item.caption;
+                            img.className = 'w-full h-full object-cover rounded-xl';
+                            
+                            div.appendChild(img);
+                            figure.appendChild(div);
+                            
+                            var figcaption = document.createElement('figcaption');
+                            figcaption.textContent = item.caption;
+                            figure.appendChild(figcaption);
+                            
+                            activitiesGrid.appendChild(figure);
+                        });
+                    }
+                })
+                .catch(function (err) {
+                    console.warn('Gagal memuat activities dinamis:', err);
+                });
+        }
+    }
+
+    initDynamicContent();
 
     var btnBack = document.getElementById('btnBack');
     if (btnBack) {

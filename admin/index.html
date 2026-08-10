@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Epantek — Panel Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        green: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(circle at top left, rgba(22, 163, 74, 0.04), transparent 40%);
+        }
+        .glass {
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(22, 163, 74, 0.08);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col font-sans">
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed top-5 right-5 z-50 transform translate-y-[-100px] opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="glass shadow-lg rounded-xl p-4 flex items-center gap-3 border-l-4 border-green-600 max-w-sm">
+            <span id="toast-icon" class="text-green-600 font-bold">✓</span>
+            <p id="toast-message" class="text-sm font-medium text-slate-700"></p>
+        </div>
+    </div>
+
+    <!-- Spinner Loading Awal -->
+    <div id="initial-loader" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center gap-4 transition-opacity duration-300">
+        <div class="w-12 h-12 border-4 border-green-200 border-t-green-600 rounded-full animate-spin"></div>
+        <p class="text-slate-500 font-medium animate-pulse">Memuat Panel Admin...</p>
+    </div>
+
+    <!-- Container Auth (Login / Setup) -->
+    <div id="auth-container" class="hidden flex-1 flex items-center justify-center p-4">
+        <div class="w-full max-w-md glass p-8 rounded-2xl shadow-xl">
+            <!-- Header Auth -->
+            <div class="text-center mb-8">
+                <h1 class="text-2xl font-bold text-slate-900 tracking-tight" id="auth-title">Masuk Admin</h1>
+                <p class="text-sm text-slate-500 mt-2" id="auth-subtitle">Kelola E-Book, Galeri, dan Admin Epantek</p>
+            </div>
+
+            <!-- Form Auth -->
+            <form id="auth-form" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" for="auth-username">Username</label>
+                    <input type="text" id="auth-username" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-green-600 focus:ring-1 focus:ring-green-600 transition" placeholder="Masukkan username">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" for="auth-password">Password</label>
+                    <input type="password" id="auth-password" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-green-600 focus:ring-1 focus:ring-green-600 transition" placeholder="Masukkan password">
+                </div>
+                <button type="submit" id="auth-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2">
+                    <span id="auth-btn-text">Masuk</span>
+                    <div id="auth-btn-spinner" class="hidden w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Container Dashboard (Utama) -->
+    <div id="dashboard-container" class="hidden flex-1 flex flex-col md:flex-row">
+        <!-- Sidebar Navigation -->
+        <aside class="w-full md:w-64 glass border-b md:border-b-0 md:border-r border-slate-100 flex flex-col p-6 gap-6 shrink-0">
+            <div>
+                <a href="/" class="text-lg font-bold tracking-wider text-green-700 uppercase">Epantek</a>
+                <span class="block text-xs text-slate-400 font-medium">Panel Dashboard Admin</span>
+            </div>
+
+            <nav class="flex flex-row md:flex-col gap-1 overflow-x-auto md:overflow-visible pb-3 md:pb-0" aria-label="Menu Admin">
+                <button onclick="switchTab('ebooks')" id="tab-btn-ebooks" class="tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-green-50 text-green-700 w-full whitespace-nowrap">
+                    📚 E-Book
+                </button>
+                <button onclick="switchTab('activities')" id="tab-btn-activities" class="tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-500 hover:bg-slate-50 hover:text-slate-900 w-full whitespace-nowrap">
+                    ⭐ Activities
+                </button>
+                <button onclick="switchTab('gallery')" id="tab-btn-gallery" class="tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-500 hover:bg-slate-50 hover:text-slate-900 w-full whitespace-nowrap">
+                    🖼️ Foto Galeri
+                </button>
+                <button onclick="switchTab('admins')" id="tab-btn-admins" class="tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-500 hover:bg-slate-50 hover:text-slate-900 w-full whitespace-nowrap">
+                    👥 Kelola Admin
+                </button>
+            </nav>
+
+            <div class="mt-auto pt-6 border-t border-slate-100 hidden md:block">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-9 h-9 bg-green-100 text-green-700 font-bold rounded-full flex items-center justify-center uppercase" id="user-avatar">
+                        A
+                    </div>
+                    <div>
+                        <span class="block text-sm font-semibold text-slate-700" id="user-display-name">Admin</span>
+                        <span class="block text-xs text-slate-400">Aktif</span>
+                    </div>
+                </div>
+                <button onclick="logout()" class="w-full bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 font-semibold py-2 px-4 rounded-xl transition text-xs flex items-center justify-center gap-2">
+                    Keluar Panel
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="flex-1 p-6 md:p-8 max-w-6xl overflow-y-auto">
+            <!-- Mobile Header Profile -->
+            <div class="flex md:hidden items-center justify-between pb-6 mb-6 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-green-100 text-green-700 font-bold rounded-full flex items-center justify-center uppercase" id="user-avatar-mobile">A</div>
+                    <span class="text-sm font-semibold text-slate-700" id="user-display-name-mobile">Admin</span>
+                </div>
+                <button onclick="logout()" class="text-xs font-semibold text-red-500 hover:underline">Keluar</button>
+            </div>
+
+            <!-- Tab: E-Book -->
+            <section id="tab-content-ebooks" class="tab-pane space-y-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Manajemen E-Book</h2>
+                    <p class="text-sm text-slate-500 mt-1">Tambahkan berkas PDF E-Book baru, perbarui judul, dan hapus buku yang sudah ada.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Form Upload Ebook -->
+                    <div class="lg:col-span-1 glass p-6 rounded-2xl shadow-sm h-fit">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Tambah E-Book Baru</h3>
+                        <form id="ebook-form" class="space-y-4" onsubmit="uploadEbook(event)">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" for="ebook-title">Judul E-Book</label>
+                                <input type="text" id="ebook-title" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-green-600 focus:ring-1 focus:ring-green-600 transition text-sm" placeholder="Contoh: Modul Fiqih Kelas 1">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" for="ebook-file">Berkas PDF</label>
+                                <div class="relative border-2 border-dashed border-slate-200 hover:border-green-600 rounded-xl p-4 text-center cursor-pointer transition" onclick="document.getElementById('ebook-file').click()">
+                                    <input type="file" id="ebook-file" accept=".pdf" required class="hidden" onchange="updateFileLabel('ebook-file', 'ebook-file-label')">
+                                    <div class="space-y-1">
+                                        <span class="block text-2xl">📄</span>
+                                        <span id="ebook-file-label" class="block text-xs font-medium text-slate-500">Pilih file PDF Anda</span>
+                                        <span class="block text-[10px] text-slate-400">Maks. 25MB</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" id="ebook-submit-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 px-4 rounded-xl transition text-sm flex items-center justify-center gap-2">
+                                <span>Upload E-Book</span>
+                                <div id="ebook-submit-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- List Ebooks -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-bold text-slate-800">Daftar E-Book Saat Ini</h3>
+                            <span class="text-xs font-semibold text-slate-400" id="ebook-count">0 Buku</span>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                            <th class="py-4 px-6">Judul</th>
+                                            <th class="py-4 px-6">Penyimpanan R2</th>
+                                            <th class="py-4 px-6 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ebook-list-tbody" class="divide-y divide-slate-100 text-sm text-slate-600">
+                                        <tr>
+                                            <td colspan="3" class="py-8 text-center text-slate-400">Memuat data e-book...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Foto Activities -->
+            <section id="tab-content-activities" class="tab-pane hidden space-y-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Manajemen Foto Kegiatan (Activities)</h2>
+                    <p class="text-sm text-slate-500 mt-1">Tambahkan berkas foto untuk seksi Activities di landing page utama, ubah, dan hapus.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Form Upload Activities -->
+                    <div class="lg:col-span-1 glass p-6 rounded-2xl shadow-sm h-fit">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Tambah Kegiatan Baru</h3>
+                        <form id="activities-form" class="space-y-4" onsubmit="uploadActivities(event)">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" for="activities-caption">Deskripsi / Keterangan</label>
+                                <input type="text" id="activities-caption" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-green-600 focus:ring-1 focus:ring-green-600 transition text-sm" placeholder="Contoh: Belajar Kelompok Sore">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Unggah Gambar</label>
+                                <div class="relative border-2 border-dashed border-slate-200 hover:border-green-600 rounded-xl p-4 text-center cursor-pointer transition" onclick="document.getElementById('activities-file').click()">
+                                    <input type="file" id="activities-file" accept="image/*" required class="hidden" onchange="previewImageFile(event, 'activities-preview-container', 'activities-img-preview', 'activities-upload-placeholder', 'activities-file-label')">
+                                    <div class="space-y-2" id="activities-upload-placeholder">
+                                        <span class="block text-2xl">📷</span>
+                                        <span id="activities-file-label" class="block text-xs font-medium text-slate-500">Pilih berkas foto</span>
+                                        <span class="block text-[10px] text-slate-400">JPG, PNG, WebP (Maks. 10MB)</span>
+                                    </div>
+                                    <!-- Image Preview Area -->
+                                    <div id="activities-preview-container" class="hidden relative max-h-[140px] overflow-hidden rounded-lg mx-auto">
+                                        <img id="activities-img-preview" class="max-h-[140px] w-auto mx-auto object-cover rounded-lg">
+                                        <div class="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold">
+                                            Ganti Gambar
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" id="activities-submit-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 px-4 rounded-xl transition text-sm flex items-center justify-center gap-2">
+                                <span>Upload Foto Kegiatan</span>
+                                <div id="activities-submit-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- List Activities -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-bold text-slate-800">Daftar Foto Kegiatan</h3>
+                            <span class="text-xs font-semibold text-slate-400" id="activities-count">0 Foto</span>
+                        </div>
+
+                        <!-- Activities Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="activities-grid-container">
+                            <p class="col-span-full py-8 text-center text-slate-400 text-sm">Memuat data kegiatan...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Foto Galeri -->
+            <section id="tab-content-gallery" class="tab-pane hidden space-y-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Manajemen Foto Galeri</h2>
+                    <p class="text-sm text-slate-500 mt-1">Tambahkan dokumentasi foto baru ke landing page, ubah detail, dan hapus foto lama.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Form Upload Galeri -->
+                    <div class="lg:col-span-1 glass p-6 rounded-2xl shadow-sm h-fit">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Tambah Foto Galeri Baru</h3>
+                        <form id="gallery-form" class="space-y-4" onsubmit="uploadGallery(event)">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" for="gallery-caption">Deskripsi / Keterangan</label>
+                                <input type="text" id="gallery-caption" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-green-600 focus:ring-1 focus:ring-green-600 transition text-sm" placeholder="Contoh: Upacara Bendera 17 Agustus">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Unggah Gambar</label>
+                                <div class="relative border-2 border-dashed border-slate-200 hover:border-green-600 rounded-xl p-4 text-center cursor-pointer transition" onclick="document.getElementById('gallery-file').click()">
+                                    <input type="file" id="gallery-file" accept="image/*" required class="hidden" onchange="previewImageFile(event, 'gallery-preview-container', 'gallery-img-preview', 'gallery-upload-placeholder', 'gallery-file-label')">
+                                    <div class="space-y-2" id="gallery-upload-placeholder">
+                                        <span class="block text-2xl">📷</span>
+                                        <span id="gallery-file-label" class="block text-xs font-medium text-slate-500">Pilih berkas foto</span>
+                                        <span class="block text-[10px] text-slate-400">JPG, PNG, WebP (Maks. 10MB)</span>
+                                    </div>
+                                    <!-- Image Preview Area -->
+                                    <div id="gallery-preview-container" class="hidden relative max-h-[140px] overflow-hidden rounded-lg mx-auto">
+                                        <img id="gallery-img-preview" class="max-h-[140px] w-auto mx-auto object-cover rounded-lg">
+                                        <div class="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold">
+                                            Ganti Gambar
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" id="gallery-submit-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 px-4 rounded-xl transition text-sm flex items-center justify-center gap-2">
+                                <span>Upload Foto</span>
+                                <div id="gallery-submit-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- List Galeri -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-bold text-slate-800">Daftar Foto Landing Page</h3>
+                            <span class="text-xs font-semibold text-slate-400" id="gallery-count">0 Foto</span>
+                        </div>
+
+                        <!-- Gallery Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="gallery-grid-container">
+                            <p class="col-span-full py-8 text-center text-slate-400 text-sm">Memuat data foto galeri...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Kelola Admin -->
+            <section id="tab-content-admins" class="tab-pane hidden space-y-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Kelola Pengguna Admin</h2>
+                    <p class="text-sm text-slate-500 mt-1">Daftarkan akun admin baru untuk berkolaborasi mengelola website atau ganti password.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Form Registrasi Admin -->
+                    <div class="lg:col-span-1 glass p-6 rounded-2xl shadow-sm h-fit">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Tambah Admin Baru</h3>
+                        <form id="admin-form" class="space-y-4" onsubmit="addAdmin(event)">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" for="admin-username">Username Baru</label>
+                                <input type="text" id="admin-username" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-green-600 focus:ring-1 focus:ring-green-600 transition text-sm" placeholder="Min. 3 karakter">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" for="admin-password">Password</label>
+                                <input type="password" id="admin-password" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-green-600 focus:ring-1 focus:ring-green-600 transition text-sm" placeholder="Min. 6 karakter">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" for="admin-password-confirm">Konfirmasi Password</label>
+                                <input type="password" id="admin-password-confirm" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-green-600 focus:ring-1 focus:ring-green-600 transition text-sm" placeholder="Ulangi password">
+                            </div>
+                            <button type="submit" id="admin-submit-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 px-4 rounded-xl transition text-sm flex items-center justify-center gap-2">
+                                <span>Simpan Akun Admin</span>
+                                <div id="admin-submit-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- List Admin -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <h3 class="text-lg font-bold text-slate-800">Daftar Admin Terdaftar</h3>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                            <th class="py-4 px-6">Username</th>
+                                            <th class="py-4 px-6">Tanggal Terdaftar</th>
+                                            <th class="py-4 px-6 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-list-tbody" class="divide-y divide-slate-100 text-sm text-slate-600">
+                                        <tr>
+                                            <td colspan="3" class="py-8 text-center text-slate-400">Memuat data admin...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Edit Modal Dialog (Dinamis untuk Semua Tipe CRUD) -->
+    <div id="edit-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm transition-all duration-300">
+        <div class="w-full max-w-md bg-white p-6 md:p-8 rounded-2xl shadow-2xl space-y-6">
+            <div class="flex items-center justify-between border-b pb-4">
+                <h3 class="text-lg font-bold text-slate-900" id="edit-modal-title">Edit Data</h3>
+                <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 text-xl font-semibold leading-none">&times;</button>
+            </div>
+
+            <form id="edit-form" class="space-y-4" onsubmit="submitEditForm(event)">
+                <input type="hidden" id="edit-id">
+                <input type="hidden" id="edit-type">
+
+                <!-- Dynamic Fields Container -->
+                <div id="edit-fields-container" class="space-y-4">
+                    <!-- Dinamik fields di-inject di sini via JS -->
+                </div>
+
+                <div class="flex gap-3 pt-4 border-t">
+                    <button type="button" onclick="closeEditModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold py-2.5 px-4 rounded-xl transition text-sm">
+                        Batal
+                    </button>
+                    <button type="submit" id="edit-submit-btn" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 px-4 rounded-xl transition text-sm flex items-center justify-center gap-2">
+                        <span>Simpan Perubahan</span>
+                        <div id="edit-submit-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script Logika Client -->
+    <script>
+        // State Global Aplikasi
+        let currentUser = null;
+        let setupModeActive = false;
+        let activeTab = 'ebooks';
+
+        // Tampilkan Notifikasi Toast
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMessage.textContent = message;
+            
+            if (isError) {
+                toast.firstElementChild.classList.remove('border-green-600');
+                toast.firstElementChild.classList.add('border-red-500');
+                toastIcon.textContent = '✗';
+                toastIcon.classList.remove('text-green-600');
+                toastIcon.classList.add('text-red-500');
+            } else {
+                toast.firstElementChild.classList.remove('border-red-500');
+                toast.firstElementChild.classList.add('border-green-600');
+                toastIcon.textContent = '✓';
+                toastIcon.classList.remove('text-red-500');
+                toastIcon.classList.add('text-green-600');
+            }
+
+            toast.classList.remove('translate-y-[-100px]', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-[-100px]', 'opacity-0');
+            }, 3000);
+        }
+
+        // Cek Status Login Saat Halaman Pertama Kali Dibuka
+        async function checkAuthStatus() {
+            try {
+                const response = await fetch('/api/auth');
+                const data = await response.json();
+
+                // Sembunyikan spinner loading awal
+                document.getElementById('initial-loader').classList.add('opacity-0');
+                setTimeout(() => document.getElementById('initial-loader').classList.add('hidden'), 300);
+
+                if (data.loggedIn) {
+                    currentUser = data.user;
+                    setupDashboard();
+                } else {
+                    setupModeActive = data.setupMode;
+                    showAuthForm();
+                }
+            } catch (err) {
+                console.error("Auth status error:", err);
+                document.getElementById('initial-loader').classList.add('hidden');
+                showToast("Koneksi gagal atau runtime database D1/R2 belum dikonfigurasi.", true);
+            }
+        }
+
+        // Setup Form Auth (Login / Setup Utama)
+        function showAuthForm() {
+            document.getElementById('auth-container').classList.remove('hidden');
+            document.getElementById('dashboard-container').classList.add('hidden');
+
+            const title = document.getElementById('auth-title');
+            const subtitle = document.getElementById('auth-subtitle');
+            const btnText = document.getElementById('auth-btn-text');
+
+            if (setupModeActive) {
+                title.textContent = "Buat Akun Admin Utama";
+                subtitle.textContent = "Database Anda masih kosong. Daftarkan admin pertama untuk memulai.";
+                btnText.textContent = "Daftar Admin Utama";
+            } else {
+                title.textContent = "Masuk Admin";
+                subtitle.textContent = "Kelola E-Book, Galeri, dan Admin Epantek";
+                btnText.textContent = "Masuk";
+            }
+        }
+
+        // Menangani Kirim Form Auth (Login / Setup)
+        document.getElementById('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const usernameInput = document.getElementById('auth-username').value;
+            const passwordInput = document.getElementById('auth-password').value;
+            const btn = document.getElementById('auth-btn');
+            const spinner = document.getElementById('auth-btn-spinner');
+            const text = document.getElementById('auth-btn-text');
+
+            // Aktifkan loading state
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+            text.classList.add('opacity-50');
+
+            try {
+                if (setupModeActive) {
+                    // Daftarkan admin utama jika mode setup
+                    const response = await fetch('/api/admins', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username: usernameInput, password: passwordInput })
+                    });
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        showToast("Admin utama berhasil dibuat! Silakan login.");
+                        setupModeActive = false;
+                        document.getElementById('auth-username').value = '';
+                        document.getElementById('auth-password').value = '';
+                        showAuthForm();
+                    } else {
+                        showToast(data.error || "Gagal membuat admin utama.", true);
+                    }
+                } else {
+                    // Login biasa
+                    const response = await fetch('/api/auth', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username: usernameInput, password: passwordInput })
+                    });
+                    const data = await response.json();
+
+                    if (response.ok && data.success) {
+                        showToast("Berhasil masuk!");
+                        currentUser = data.user;
+                        document.getElementById('auth-container').classList.add('hidden');
+                        setupDashboard();
+                    } else {
+                        showToast(data.error || "Username atau password salah.", true);
+                    }
+                }
+            } catch (err) {
+                showToast("Terjadi kesalahan jaringan atau server.", true);
+            } finally {
+                // Matikan loading state
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+                text.classList.remove('opacity-50');
+            }
+        });
+
+        // Setup dan Tampilkan Dashboard Utama
+        function setupDashboard() {
+            document.getElementById('auth-container').classList.add('hidden');
+            document.getElementById('dashboard-container').classList.remove('hidden');
+
+            // Update info profil di sidebar/header
+            document.getElementById('user-display-name').textContent = currentUser.username;
+            document.getElementById('user-display-name-mobile').textContent = currentUser.username;
+            const initial = currentUser.username.charAt(0).toUpperCase();
+            document.getElementById('user-avatar').textContent = initial;
+            document.getElementById('user-avatar-mobile').textContent = initial;
+
+            // Load data tab default
+            switchTab('ebooks');
+        }
+
+        // Logout Panel Admin
+        async function logout() {
+            try {
+                const response = await fetch('/api/auth', { method: 'DELETE' });
+                if (response.ok) {
+                    showToast("Sesi berakhir. Anda berhasil keluar.");
+                    currentUser = null;
+                    document.getElementById('auth-username').value = '';
+                    document.getElementById('auth-password').value = '';
+                    checkAuthStatus();
+                }
+            } catch (err) {
+                showToast("Gagal melakukan keluar sesi.", true);
+            }
+        }
+
+        // Ganti Tab Konten Workspace
+        function switchTab(tabName) {
+            activeTab = tabName;
+            
+            // Update button UI
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-500 hover:bg-slate-50 hover:text-slate-900 w-full whitespace-nowrap";
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            if (activeBtn) {
+                activeBtn.className = "tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-green-50 text-green-700 w-full whitespace-nowrap";
+            }
+
+            // Update content pane
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.add('hidden'));
+            document.getElementById(`tab-content-${tabName}`).classList.remove('hidden');
+
+            // Load tab data
+            if (tabName === 'ebooks') {
+                loadEbooks();
+            } else if (tabName === 'activities') {
+                loadActivitiesItems();
+            } else if (tabName === 'gallery') {
+                loadGalleryItems();
+            } else if (tabName === 'admins') {
+                loadAdmins();
+            }
+        }
+
+        // Tampilkan nama file yang dipilih
+        function updateFileLabel(inputId, labelId) {
+            const input = document.getElementById(inputId);
+            const label = document.getElementById(labelId);
+            if (input.files && input.files[0]) {
+                label.textContent = input.files[0].name;
+            }
+        }
+
+        // Preview gambar sebelum diupload
+        function previewImageFile(event, previewContainerId, previewImgId, placeholderId, labelId) {
+            const file = event.target.files[0];
+            const previewContainer = document.getElementById(previewContainerId);
+            const previewImg = document.getElementById(previewImgId);
+            const placeholder = document.getElementById(placeholderId);
+            const label = document.getElementById(labelId);
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    previewContainer.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                }
+                reader.readAsDataURL(file);
+                if (label) label.textContent = file.name;
+            }
+        }
+
+        // ==========================================
+        // FITUR KELOLA E-BOOK (D1 + R2)
+        // ==========================================
+
+        async function loadEbooks() {
+            const tbody = document.getElementById('ebook-list-tbody');
+            tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-slate-400">Mengambil data e-book...</td></tr>`;
+
+            try {
+                const response = await fetch('/api/ebooks');
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.error);
+
+                document.getElementById('ebook-count').textContent = `${data.ebooks.length} Buku`;
+
+                if (data.ebooks.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-slate-400">Tidak ada e-book yang tersimpan.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                data.ebooks.forEach(book => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50/50 transition";
+                    tr.innerHTML = `
+                        <td class="py-4 px-6 font-medium text-slate-900">${escapeHtml(book.title)}</td>
+                        <td class="py-4 px-6 font-mono text-xs text-slate-400">${escapeHtml(book.file_key)}</td>
+                        <td class="py-4 px-6 text-center">
+                            <div class="flex items-center justify-center gap-3">
+                                <a href="/api/files/${encodeURIComponent(book.file_key)}" target="_blank" class="text-green-600 hover:text-green-800 font-semibold text-xs">Buka</a>
+                                <button onclick="openEditModal('ebooks', ${book.id}, '${escapeJs(book.title)}')" class="text-blue-500 hover:text-blue-700 font-semibold text-xs transition">Edit</button>
+                                <button onclick="deleteEbook(${book.id})" class="text-red-500 hover:text-red-700 font-semibold text-xs transition">Hapus</button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-red-500">Gagal memuat data: ${err.message}</td></tr>`;
+            }
+        }
+
+        async function uploadEbook(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('ebook-title').value.trim();
+            const fileInput = document.getElementById('ebook-file');
+            const btn = document.getElementById('ebook-submit-btn');
+            const spinner = document.getElementById('ebook-submit-spinner');
+
+            if (!fileInput.files || !fileInput.files[0]) {
+                showToast("Silakan pilih file PDF terlebih dahulu.", true);
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("title", title);
+            formData.append("file", fileInput.files[0]);
+
+            // Aktifkan loading state
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+
+            try {
+                const response = await fetch('/api/ebooks', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast("E-Book berhasil diunggah!");
+                    document.getElementById('ebook-form').reset();
+                    document.getElementById('ebook-file-label').textContent = "Pilih file PDF Anda";
+                    loadEbooks();
+                } else {
+                    showToast(data.error || "Gagal mengunggah e-book.", true);
+                }
+            } catch (err) {
+                showToast("Terjadi kesalahan jaringan atau server.", true);
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+            }
+        }
+
+        async function deleteEbook(id) {
+            if (!confirm("Apakah Anda yakin ingin menghapus e-book ini secara permanen dari server?")) return;
+
+            try {
+                const response = await fetch(`/api/ebooks/${id}`, { method: 'DELETE' });
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast("E-Book berhasil dihapus.");
+                    loadEbooks();
+                } else {
+                    showToast(data.error || "Gagal menghapus e-book.", true);
+                }
+            } catch (err) {
+                showToast("Terjadi kesalahan jaringan saat menghapus.", true);
+            }
+        }
+
+        // ==========================================
+        // FITUR KELOLA ACTIVITIES (D1 + R2)
+        // ==========================================
+
+        async function loadActivitiesItems() {
+            const container = document.getElementById('activities-grid-container');
+            container.innerHTML = `<p class="col-span-full py-8 text-center text-slate-400 text-sm">Mengambil data foto kegiatan...</p>`;
+
+            try {
+                const response = await fetch('/api/activities');
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.error);
+
+                document.getElementById('activities-count').textContent = `${data.activities.length} Foto`;
+
+                if (data.activities.length === 0) {
+                    container.innerHTML = `<p class="col-span-full py-8 text-center text-slate-400 text-sm">Belum ada foto kegiatan. Bagian Activities di landing page akan memuat data statis bawaan.</p>`;
+                    return;
+                }
+
+                container.innerHTML = '';
+                data.activities.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = "bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col hover:shadow-md transition duration-200 group";
+                    card.innerHTML = `
+                        <div class="aspect-[4/3] bg-slate-100 relative overflow-hidden shrink-0">
+                            <img src="/api/files/${encodeURIComponent(item.file_key)}" alt="${escapeHtml(item.caption)}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800 line-clamp-2">${escapeHtml(item.caption)}</p>
+                                <span class="block text-[10px] text-slate-400 mt-1 font-mono overflow-hidden text-ellipsis">${escapeHtml(item.file_key)}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="openEditModal('activities', ${item.id}, '${escapeJs(item.caption)}', '/api/files/${encodeURIComponent(item.file_key)}')" class="py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs transition">Edit</button>
+                                <button onclick="deleteActivitiesItem(${item.id})" class="py-1.5 bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 font-semibold rounded-lg text-xs transition">Hapus</button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (err) {
+                container.innerHTML = `<p class="col-span-full py-8 text-center text-red-500 text-sm">Gagal memuat kegiatan: ${err.message}</p>`;
+            }
+        }
+
+        async function uploadActivities(e) {
+            e.preventDefault();
+
+            const caption = document.getElementById('activities-caption').value.trim();
+            const fileInput = document.getElementById('activities-file');
+            const btn = document.getElementById('activities-submit-btn');
+            const spinner = document.getElementById('activities-submit-spinner');
+
+            if (!fileInput.files || !fileInput.files[0]) {
+                showToast("Silakan pilih file gambar terlebih dahulu.", true);
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("caption", caption);
+            formData.append("file", fileInput.files[0]);
+
+            // Aktifkan loading state
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+
+            try {
+                const response = await fetch('/api/activities', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast("Foto kegiatan berhasil diunggah!");
+                    document.getElementById('activities-form').reset();
+                    // Reset placeholder upload
+                    document.getElementById('activities-preview-container').classList.add('hidden');
+                    document.getElementById('activities-upload-placeholder').classList.remove('hidden');
+                    document.getElementById('activities-file-label').textContent = "Pilih berkas foto";
+                    loadActivitiesItems();
+                } else {
+                    showToast(data.error || "Gagal mengunggah foto.", true);
+                }
+            } catch (err) {
+                showToast("Terjadi kesalahan jaringan atau server.", true);
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+            }
+        }
+
+        async function deleteActivitiesItem(id) {
+            if (!confirm("Apakah Anda yakin ingin menghapus foto kegiatan ini?")) return;
+
+            try {
+                const response = await fetch(`/api/activities/${id}`, { method: 'DELETE' });
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast("Foto kegiatan berhasil dihapus.");
+                    loadActivitiesItems();
+                } else {
+                    showToast(data.error || "Gagal menghapus foto.", true);
+                }
+            } catch (err) {
+                showToast("Terjadi kesalahan jaringan saat menghapus.", true);
+            }
+        }
+
+        // ==========================================
+        // FITUR KELOLA FOTO GALERI (D1 + R2)
+        // ==========================================
+
+        async function loadGalleryItems() {
+            const container = document.getElementById('gallery-grid-container');
+            container.innerHTML = `<p class="col-span-full py-8 text-center text-slate-400 text-sm">Mengambil data foto galeri...</p>`;
+
+            try {
+                const response = await fetch('/api/gallery');
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.error);
+
+                document.getElementById('gallery-count').textContent = `${data.gallery.length} Foto`;
+
+                if (data.gallery.length === 0) {
+                    container.innerHTML = `<p class="col-span-full py-8 text-center text-slate-400 text-sm">Belum ada foto galeri. Bagian Gallery di landing page akan memuat data statis bawaan.</p>`;
+                    return;
+                }
+
+                container.innerHTML = '';
+                data.gallery.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = "bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col hover:shadow-md transition duration-200 group";
+                    card.innerHTML = `
+                        <div class="aspect-[4/3] bg-slate-100 relative overflow-hidden shrink-0">
+                            <img src="/api/files/${encodeURIComponent(item.file_key)}" alt="${escapeHtml(item.caption)}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800 line-clamp-2">${escapeHtml(item.caption)}</p>
+                                <span class="block text-[10px] text-slate-400 mt-1 font-mono overflow-hidden text-ellipsis">${escapeHtml(item.file_key)}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="openEditModal('gallery', ${item.id}, '${escapeJs(item.caption)}', '/api/files/${encodeURIComponent(item.file_key)}')" class="py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs transition">Edit</button>
+                                <button onclick="deleteGalleryItem(${item.id})" class="py-1.5 bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 font-semibold rounded-lg text-xs transition">Hapus</button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (err) {
+                container.innerHTML = `<p class="col-span-full py-8 text-center text-red-500 text-sm">Gagal memuat galeri: ${err.message}</p>`;
+            }
+        }
+
+        async function uploadGallery(e) {
+            e.preventDefault();
+
+            const caption = document.getElementById('gallery-caption').value.trim();
+            const fileInput = document.getElementById('gallery-file');
+            const btn = document.getElementById('gallery-submit-btn');
+            const spinner = document.getElementById('gallery-submit-spinner');
+
+            if (!fileInput.files || !fileInput.files[0]) {
+                showToast("Silakan pilih file gambar terlebih dahulu.", true);
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("caption", caption);
+            formData.append("file", fileInput.files[0]);
+
+            // Aktifkan loading state
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+
+            try {
+                const response = await fetch('/api/gallery', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast("Foto galeri berhasil diunggah!");
+                    document.getElementById('gallery-form').reset();
+                    // Reset placeholder upload
+                    document.getElementById('gallery-preview-container').classList.add('hidden');
+                    document.getElementById('gallery-upload-placeholder').classList.remove('hidden');
+                    document.getElementById('gallery-file-label').textContent = "Pilih berkas foto";
+                    loadGalleryItems();
+                } else {
+                    showToast(data.error || "Gagal mengunggah foto.", true);
+                }
+            } catch (err) {
+                showToast("Terjadi kesalahan jaringan atau server.", true);
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+            }
+        }
+
+        async function deleteGalleryItem(id) {
+            if (!confirm("Apakah Anda yakin ingin menghapus foto galeri ini?")) return;
+
+            try {
+                const response = await fetch(`/api/gallery/${id}`, { method: 'DELETE' });
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast("Foto galeri berhasil dihapus.");
+                    loadGalleryItems();
+                } else {
+                    showToast(data.error || "Gagal menghapus foto.", true);
+                }
+            } catch (err) {
+                showToast("Terjadi kesalahan jaringan saat menghapus.", true);
+            }
+        }
+
+        // ==========================================
+        // FITUR KELOLA PENGGUNA ADMIN (D1)
+        // ==========================================
+
+        async function loadAdmins() {
+            const tbody = document.getElementById('admin-list-tbody');
+            tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-slate-400">Mengambil data admin...</td></tr>`;
+
+            try {
+                const response = await fetch('/api/admins');
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.error);
+
+                tbody.innerHTML = '';
+                data.admins.forEach(admin => {
+                    const isSelf = admin.id === currentUser.id;
+                    const formattedDate = new Date(admin.created_at + ' UTC').toLocaleString('id-ID', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50/50 transition";
+                    tr.innerHTML = `
+                        <td class="py-4 px-6 font-medium text-slate-900 flex items-center gap-2">
+                            <span>${escapeHtml(admin.username)}</span>
+                            ${isSelf ? '<span class="text-[10px] bg-green-100 text-green-700 font-semibold px-2 py-0.5 rounded-full">Anda</span>' : ''}
+                        </td>
+                        <td class="py-4 px-6 text-slate-400">${formattedDate}</td>
+                        <td class="py-4 px-6 text-center">
+                            <div class="flex items-center justify-center gap-3">
+                                <button onclick="openEditModal('admins', ${admin.id}, '${escapeJs(admin.username)}')" class="text-blue-500 hover:text-blue-700 font-semibold text-xs transition">Ganti Password</button>
+                                <button onclick="deleteAdmin(${admin.id})" ${isSelf ? 'disabled' : ''} class="text-red-500 hover:text-red-700 font-semibold text-xs disabled:opacity-30 disabled:pointer-events-none transition">Hapus</button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-red-500">Gagal memuat data: ${err.message}</td></tr>`;
+            }
+        }
+
+        async function addAdmin(e) {
+            e.preventDefault();
+
+            const usernameInput = document.getElementById('admin-username').value.trim();
+            const passwordInput = document.getElementById('admin-password').value;
+            const confirmInput = document.getElementById('admin-password-confirm').value;
+            const btn = document.getElementById('admin-submit-btn');
+            const spinner = document.getElementById('admin-submit-spinner');
+
+            if (passwordInput !== confirmInput) {
+                showToast("Konfirmasi password tidak cocok.", true);
+                return;
+            }
+
+            // Aktifkan loading state
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+
+            try {
+                const response = await fetch('/api/admins', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: usernameInput, password: passwordInput })
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast("Admin baru berhasil ditambahkan!");
+                    document.getElementById('admin-form').reset();
+                    loadAdmins();
+                } else {
+                    showToast(data.error || "Gagal mendaftarkan admin baru.", true);
+                }
+            } catch (err) {
+                showToast("Terjadi kesalahan jaringan atau server.", true);
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+            }
+        }
+
+        async function deleteAdmin(id) {
+            if (!confirm("Apakah Anda yakin ingin menghapus akun admin ini?")) return;
+
+            try {
+                const response = await fetch(`/api/admins?id=${id}`, { method: 'DELETE' });
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast("Akun admin berhasil dihapus.");
+                    loadAdmins();
+                } else {
+                    showToast(data.error || "Gagal menghapus admin.", true);
+                }
+            } catch (err) {
+                showToast("Terjadi kesalahan jaringan saat menghapus.", true);
+            }
+        }
+
+        // ==========================================
+        // SISTEM MODAL EDIT DATA (PUT CRUD)
+        // ==========================================
+
+        function openEditModal(type, id, currentText, currentFileUrl = "") {
+            const modal = document.getElementById('edit-modal');
+            const modalTitle = document.getElementById('edit-modal-title');
+            const typeInput = document.getElementById('edit-type');
+            const idInput = document.getElementById('edit-id');
+            const fieldsContainer = document.getElementById('edit-fields-container');
+
+            typeInput.value = type;
+            idInput.value = id;
+
+            // Generate field berdasarkan tipe
+            if (type === 'ebooks') {
+                modalTitle.textContent = "Edit E-Book";
+                fieldsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" for="edit-field-title">Judul E-Book</label>
+                        <input type="text" id="edit-field-title" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-green-600 focus:ring-1 focus:ring-green-600 transition text-sm" value="${escapeHtml(currentText)}">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" for="edit-field-file">Ganti Berkas PDF (Opsional)</label>
+                        <input type="file" id="edit-field-file" accept=".pdf" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100">
+                    </div>
+                `;
+            } else if (type === 'gallery' || type === 'activities') {
+                modalTitle.textContent = type === 'gallery' ? "Edit Foto Galeri" : "Edit Foto Kegiatan";
+                fieldsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" for="edit-field-caption">Deskripsi / Keterangan</label>
+                        <input type="text" id="edit-field-caption" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-green-600 focus:ring-1 focus:ring-green-600 transition text-sm" value="${escapeHtml(currentText)}">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" for="edit-field-file">Ganti Gambar (Opsional)</label>
+                        <div class="relative border border-dashed border-slate-200 hover:border-green-600 rounded-xl p-4 text-center cursor-pointer transition" onclick="document.getElementById('edit-field-file').click()">
+                            <input type="file" id="edit-field-file" accept="image/*" class="hidden" onchange="previewImageFile(event, 'edit-preview-container', 'edit-img-preview', 'edit-upload-placeholder', 'edit-file-label')">
+                            
+                            <!-- Static Preview Existing -->
+                            <div id="edit-upload-placeholder" class="${currentFileUrl ? 'hidden' : 'space-y-1'}">
+                                <span class="block text-xl">📷</span>
+                                <span id="edit-file-label" class="block text-xs text-slate-500">Pilih berkas baru</span>
+                            </div>
+
+                            <!-- Preview container -->
+                            <div id="edit-preview-container" class="${currentFileUrl ? 'block' : 'hidden'} relative max-h-[120px] overflow-hidden rounded-lg mx-auto">
+                                <img id="edit-img-preview" src="${currentFileUrl}" class="max-h-[120px] w-auto mx-auto object-cover rounded-lg">
+                                <div class="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold">
+                                    Pilih Gambar Baru
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'admins') {
+                modalTitle.textContent = `Ganti Password Admin: ${currentText}`;
+                fieldsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" for="edit-field-password">Password Baru</label>
+                        <input type="password" id="edit-field-password" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-green-600 focus:ring-1 focus:ring-green-600 transition text-sm" placeholder="Min. 6 karakter">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" for="edit-field-confirm">Konfirmasi Password Baru</label>
+                        <input type="password" id="edit-field-confirm" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-green-600 focus:ring-1 focus:ring-green-600 transition text-sm" placeholder="Ulangi password">
+                    </div>
+                `;
+            }
+
+            modal.classList.remove('hidden');
+            // Animasi masuk
+            setTimeout(() => {
+                modal.classList.remove('bg-slate-900/0');
+                modal.firstElementChild.classList.remove('scale-95', 'opacity-0');
+            }, 10);
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('edit-modal');
+            modal.firstElementChild.classList.add('scale-95', 'opacity-0');
+            modal.classList.add('hidden');
+        }
+
+        async function submitEditForm(e) {
+            e.preventDefault();
+
+            const type = document.getElementById('edit-type').value;
+            const id = document.getElementById('edit-id').value;
+            const btn = document.getElementById('edit-submit-btn');
+            const spinner = document.getElementById('edit-submit-spinner');
+
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+
+            try {
+                if (type === 'admins') {
+                    // Update password via JSON
+                    const password = document.getElementById('edit-field-password').value;
+                    const confirm = document.getElementById('edit-field-confirm').value;
+
+                    if (password !== confirm) {
+                        showToast("Konfirmasi password baru tidak cocok.", true);
+                        btn.disabled = false;
+                        spinner.classList.add('hidden');
+                        return;
+                    }
+
+                    const response = await fetch('/api/admins', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: parseInt(id), password })
+                    });
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        showToast("Password admin berhasil diperbarui! Sesi Anda telah diakhiri. Silakan login ulang.");
+                        closeEditModal();
+                        logout(); // Diarahkan login ulang
+                    } else {
+                        showToast(data.error || "Gagal mengubah password admin.", true);
+                    }
+                } else {
+                    // Update E-Book / Gallery / Activities via FormData
+                    const formData = new FormData();
+                    const fileInput = document.getElementById('edit-field-file');
+
+                    if (type === 'ebooks') {
+                        formData.append("title", document.getElementById('edit-field-title').value.trim());
+                    } else {
+                        formData.append("caption", document.getElementById('edit-field-caption').value.trim());
+                    }
+
+                    if (fileInput && fileInput.files && fileInput.files[0]) {
+                        formData.append("file", fileInput.files[0]);
+                    }
+
+                    const response = await fetch(`/api/${type}/${id}`, {
+                        method: 'PUT',
+                        body: formData
+                    });
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        showToast("Data berhasil diperbarui!");
+                        closeEditModal();
+                        // Reload data tab aktif
+                        if (type === 'ebooks') loadEbooks();
+                        else if (type === 'gallery') loadGalleryItems();
+                        else if (type === 'activities') loadActivitiesItems();
+                    } else {
+                        showToast(data.error || "Gagal memperbarui data.", true);
+                    }
+                }
+            } catch (err) {
+                showToast("Terjadi kesalahan jaringan atau server.", true);
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // SANITASI INPUT HTML (Mencegah XSS)
+        // ==========================================
+        function escapeHtml(text) {
+            if (!text) return '';
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+
+        function escapeJs(text) {
+            if (!text) return '';
+            return text.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\r/g, '\\r');
+        }
+
+        // Mulai aplikasi
+        checkAuthStatus();
+    </script>
+</body>
+</html>
